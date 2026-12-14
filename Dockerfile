@@ -1,3 +1,6 @@
+# syntax=docker/dockerfile:1
+# check=skip=SecretsUsedInArgOrEnv;error=true
+
 # 1.) build helm-whatup from source (because there is no binary release for linux/arm64)
 
 FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27 AS buildwhatup
@@ -21,7 +24,7 @@ RUN echo "Will run build with environment: GOOS=$GOOS GOARCH=$GOARCH" && make bu
 
 # 2.) get latest version of helm
 
-FROM --platform=$TARGETPLATFORM docker.io/library/ubuntu:24.04 AS gethelm
+FROM docker.io/library/ubuntu:24.04 AS gethelm
 
 RUN apt-get update && apt-get install -y curl git && rm -rf /var/lib/apt/lists/*
 
@@ -29,7 +32,7 @@ RUN curl https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-4 |
 
 # 3.) build actual container image
 
-FROM --platform=$TARGETPLATFORM docker.io/library/ubuntu:24.04
+FROM docker.io/library/ubuntu:24.04
 
 RUN apt-get update && apt-get install -y jq bsdmainutils msmtp && rm -rf /var/lib/apt/lists/*
 
@@ -59,4 +62,4 @@ ENV SMTP_HOST="" \
     SMTP_FROM="" \
     SMTP_TO=""
 
-CMD /home/linux/run.sh
+CMD ["/home/linux/run.sh"]
